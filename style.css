@@ -393,3 +393,62 @@ h3 {
   margin-top: 0.65rem;
   font-size: 0.875rem;
 }
+
+/* Riquadro Notizie da Torino nella Home */
+.news-box {
+  max-width: 58rem;
+  margin-top: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  border: 2px solid var(--colore-testo);
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.news-box > p {
+  margin: 0;
+}
+
+.news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.news-list li {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(15, 28, 46, 0.2);
+}
+
+.news-list li:first-child {
+  padding-top: 0;
+}
+
+.news-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.news-date {
+  display: block;
+  color: var(--colore-accento);
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.2rem;
+}
+
+.news-list a {
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.news-list a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.news-source {
+  margin-top: 0.65rem;
+  font-size: 0.875rem;
+}

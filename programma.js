@@ -1,6 +1,12 @@
 const statoProgramma = document.getElementById('stato-programma');
 const grigliaEventi = document.getElementById('griglia-eventi');
 
+const URL_EVENTI_CSV =
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vThOq6bTwwCuZQgiw9RIEbUrGALL7nR7BrVe9egGx7oxaQfliZcY56KxsOQ9x9isNV_HyrLmUonE73Q/pub?gid=886006701&single=true&output=csv';
+
+const URL_SEDI_CSV =
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vThOq6bTwwCuZQgiw9RIEbUrGALL7nR7BrVe9egGx7oxaQfliZcY56KxsOQ9x9isNV_HyrLmUonE73Q/pub?gid=0&single=true&output=csv';
+
 function formattaData(dataIso) {
   const data = new Date(`${dataIso}T12:00:00`);
   if (Number.isNaN(data.getTime())) {
@@ -41,7 +47,8 @@ function creaSchedaEvento(evento, mappaSedi) {
   luogo.className = 'event-place';
   const etichettaSede = document.createElement('strong');
   etichettaSede.textContent = 'Sede: ';
-  const nomeSede = mappaSedi.get(evento.sede_id) || 'Sede da definire';
+  const chiaveSede = String(evento.sede_id ?? '').trim();
+  const nomeSede = mappaSedi.get(chiaveSede) || 'Sede da definire';
   luogo.append(etichettaSede, document.createTextNode(nomeSede));
 
   corpo.append(meta, titolo, descrizione, luogo);
@@ -50,23 +57,41 @@ function creaSchedaEvento(evento, mappaSedi) {
   return articolo;
 }
 
+function analizzaCsv(testoCsv) {
+  const risultato = Papa.parse(testoCsv, {
+    header: true,
+    skipEmptyLines: true,
+  });
+
+  if (risultato.errors && risultato.errors.length > 0 && risultato.data.length === 0) {
+    throw new Error('Errore nella lettura del CSV');
+  }
+
+  return risultato.data;
+}
+
 async function caricaProgramma() {
   try {
     const [rispostaEventi, rispostaSedi] = await Promise.all([
-      fetch('dati/eventi.json'),
-      fetch('dati/sedi.json'),
+      fetch(URL_EVENTI_CSV),
+      fetch(URL_SEDI_CSV),
     ]);
 
     if (!rispostaEventi.ok || !rispostaSedi.ok) {
-      throw new Error('Errore nel caricamento dei file dati');
+      throw new Error('Errore nel caricamento dei fogli CSV');
     }
 
-    const [datiEventi, datiSedi] = await Promise.all([
-      rispostaEventi.json(),
-      rispostaSedi.json(),
+    const [testoEventi, testoSedi] = await Promise.all([
+      rispostaEventi.text(),
+      rispostaSedi.text(),
     ]);
 
-    if (!Array.isArray(datiEventi) || datiEventi.length === 0) {
+    const datiEventi = analizzaCsv(testoEventi).filter(
+      (evento) => evento.titolo && evento.titolo.trim() !== ''
+    );
+    const datiSedi = analizzaCsv(testoSedi);
+
+    if (datiEventi.length === 0) {
       grigliaEventi.innerHTML = '';
       statoProgramma.hidden = false;
       statoProgramma.textContent = 'Nessun evento in programma.';
@@ -74,7 +99,7 @@ async function caricaProgramma() {
     }
 
     const mappaSedi = new Map(
-      datiSedi.map((sede) => [sede.id, sede.nome])
+      datiSedi.map((sede) => [String(sede.id ?? '').trim(), sede.nome])
     );
 
     grigliaEventi.innerHTML = '';

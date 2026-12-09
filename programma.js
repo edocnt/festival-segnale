@@ -1,11 +1,10 @@
 const statoProgramma = document.getElementById('stato-programma');
 const grigliaEventi = document.getElementById('griglia-eventi');
 
-const URL_EVENTI_CSV =
-  'https://docs.google.com/spreadsheets/d/e/2PACX-1vThOq6bTwwCuZQgiw9RIEbUrGALL7nR7BrVe9egGx7oxaQfliZcY56KxsOQ9x9isNV_HyrLmUonE73Q/pub?gid=886006701&single=true&output=csv';
+const SUPABASE_URL = 'https://rzrphsemelucsjpsgapx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_IddvV2_Put993xIKVP3q2A_2fmYNPIT';
 
-const URL_SEDI_CSV =
-  'https://docs.google.com/spreadsheets/d/e/2PACX-1vThOq6bTwwCuZQgiw9RIEbUrGALL7nR7BrVe9egGx7oxaQfliZcY56KxsOQ9x9isNV_HyrLmUonE73Q/pub?gid=0&single=true&output=csv';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 function formattaData(dataIso) {
   const data = new Date(`${dataIso}T12:00:00`);
@@ -47,8 +46,7 @@ function creaSchedaEvento(evento, mappaSedi) {
   luogo.className = 'event-place';
   const etichettaSede = document.createElement('strong');
   etichettaSede.textContent = 'Sede: ';
-  const chiaveSede = String(evento.sede_id ?? '').trim();
-  const nomeSede = mappaSedi.get(chiaveSede) || 'Sede da definire';
+  const nomeSede = mappaSedi.get(evento.sede_id) || 'Sede da definire';
   luogo.append(etichettaSede, document.createTextNode(nomeSede));
 
   corpo.append(meta, titolo, descrizione, luogo);
@@ -57,39 +55,19 @@ function creaSchedaEvento(evento, mappaSedi) {
   return articolo;
 }
 
-function analizzaCsv(testoCsv) {
-  const risultato = Papa.parse(testoCsv, {
-    header: true,
-    skipEmptyLines: true,
-  });
-
-  if (risultato.errors && risultato.errors.length > 0 && risultato.data.length === 0) {
-    throw new Error('Errore nella lettura del CSV');
-  }
-
-  return risultato.data;
-}
-
 async function caricaProgramma() {
   try {
     const [rispostaEventi, rispostaSedi] = await Promise.all([
-      fetch(URL_EVENTI_CSV),
-      fetch(URL_SEDI_CSV),
+      db.from('eventi').select('*').order('id', { ascending: true }),
+      db.from('sedi').select('*').order('id', { ascending: true }),
     ]);
 
-    if (!rispostaEventi.ok || !rispostaSedi.ok) {
-      throw new Error('Errore nel caricamento dei fogli CSV');
+    if (rispostaEventi.error || rispostaSedi.error) {
+      throw new Error('Errore nella lettura del database');
     }
 
-    const [testoEventi, testoSedi] = await Promise.all([
-      rispostaEventi.text(),
-      rispostaSedi.text(),
-    ]);
-
-    const datiEventi = analizzaCsv(testoEventi).filter(
-      (evento) => evento.titolo && evento.titolo.trim() !== ''
-    );
-    const datiSedi = analizzaCsv(testoSedi);
+    const datiEventi = rispostaEventi.data || [];
+    const datiSedi = rispostaSedi.data || [];
 
     if (datiEventi.length === 0) {
       grigliaEventi.innerHTML = '';
@@ -99,7 +77,7 @@ async function caricaProgramma() {
     }
 
     const mappaSedi = new Map(
-      datiSedi.map((sede) => [String(sede.id ?? '').trim(), sede.nome])
+      datiSedi.map((sede) => [sede.id, sede.nome])
     );
 
     grigliaEventi.innerHTML = '';

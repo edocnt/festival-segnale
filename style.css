@@ -452,3 +452,55 @@ h3 {
   margin-top: 0.65rem;
   font-size: 0.875rem;
 }
+
+/* Schede delle sedi in info.html e livello mappa Leaflet */
+#mappa-sedi {
+  position: relative;
+  z-index: 1;
+}
+
+.venue-card {
+  padding: 1.5rem;
+  border: 2px solid var(--colore-testo);
+  border-radius: 0;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.venue-card .eyebrow {
+  margin: 0;
+}
+
+.venue-address {
+  margin: 0 0 0.75rem;
+}
+
+.venue-directions {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  font-weight: bold;
+}
+
+.venue-events-title {
+  margin: 0 0 0.65rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(15, 28, 46, 0.2);
+  font-family: var(--font-titoli);
+  font-size: 1rem;
+  color: var(--colore-primario);
+}
+
+.venue-events-list {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.venue-events-list li {
+  margin-bottom: 0.45rem;
+}
+
+.venue-events-list li:last-child,
+.venue-empty {
+  margin-bottom: 0;
+}

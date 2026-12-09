@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Info e luoghi — Segnale</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
@@ -33,62 +34,29 @@
       <p class="lead">Esplora gli spazi del festival e pianifica la tua visita alle tre sedi di Torino.</p>
     </section>
 
-    <!-- Galleria Swiper -->
+    <!-- Galleria Swiper generata dai dati -->
     <section class="content-section" aria-labelledby="titolo-galleria">
       <h2 id="titolo-galleria">Le sedi del festival</h2>
+      <p id="stato-sedi" class="program-status" role="status" aria-live="polite">Caricamento delle sedi...</p>
       
-      <div class="swiper" aria-label="Galleria delle sedi">
-        <div class="swiper-wrapper">
-          <div class="swiper-slide">
-            <img src="assets/luoghi/sede-centrale.jpg" alt="Sede centrale del Politecnico di Torino in Corso Duca degli Abruzzi">
-            <p class="slide-caption"><strong>Sede centrale</strong> — Corso Duca degli Abruzzi 24 — Officina Nord nel festival immaginario.</p>
-          </div>
-          <div class="swiper-slide">
-            <img src="assets/luoghi/politecnico-valentino.jpg" alt="Cortile geometrico della sede del Castello del Valentino">
-            <p class="slide-caption"><strong>Politecnico al Valentino</strong> — Viale Mattioli 39 — Spazio Forma nel festival immaginario.</p>
-          </div>
-          <div class="swiper-slide">
-            <img src="assets/luoghi/mirafiori.jpg" alt="Sede di Mirafiori del Politecnico in Corso Luigi Settembrini">
-            <p class="slide-caption"><strong>Sede di Mirafiori</strong> — Corso Luigi Settembrini 178 — Cortile Comune nel festival immaginario.</p>
-          </div>
-        </div>
-        
-        <!-- Controlli di navigazione -->
+      <div id="galleria-sedi" class="swiper" aria-label="Galleria delle sedi" hidden>
+        <div id="slides-sedi" class="swiper-wrapper"></div>
         <button class="swiper-button-prev" aria-label="Immagine precedente"></button>
         <button class="swiper-button-next" aria-label="Immagine successiva"></button>
       </div>
     </section>
 
-    <!-- Mappa e Indirizzi -->
+    <!-- Schede delle sedi con gli eventi ospitati -->
+    <section class="content-section" aria-labelledby="titolo-schede-sedi">
+      <h2 id="titolo-schede-sedi">Spazi e appuntamenti</h2>
+      <div id="griglia-sedi" class="event-grid"></div>
+    </section>
+
+    <!-- Mappa Leaflet dai dati -->
     <section class="content-section" aria-labelledby="titolo-mappa">
       <h2 id="titolo-mappa">Come arrivare</h2>
-      
-      <div class="map-container">
-        <iframe id="mappa-sedi"
-          title="Mappa delle tre sedi di riferimento per il festival Segnale a Torino"
-          src="https://umap.openstreetmap.fr/it/map/segnale-sedi-del-festival-immaginario_1479665?scaleControl=false&miniMapControl=false&scrollWheelZoom=false&zoomControl=true&editMode=disabled&moreControl=true&searchControl=null&tilelayersControl=null&embedControl=null&datalayersControl=true&onLoadPanel=none&captionBar=false&captionMenus=true#12/45.0465/7.6528"></iframe>
-        
-        <p class="map-link">
-          <a href="https://umap.openstreetmap.fr/it/map/segnale-sedi-del-festival-immaginario_1479665?scaleControl=false&miniMapControl=false&scrollWheelZoom=true&zoomControl=true&editMode=disabled&moreControl=true&searchControl=null&tilelayersControl=null&embedControl=null&datalayersControl=true&onLoadPanel=none&captionBar=false&captionMenus=true#12/45.0465/7.6528" target="_blank" rel="noopener">Visualizza la mappa a schermo intero</a>
-        </p>
-      </div>
-
-      <div class="addresses-list">
-        <h3>Indirizzi e indicazioni</h3>
-        <ul>
-          <li>
-            Sede centrale, Corso Duca degli Abruzzi 24 — 
-            <a href="https://maps.google.com/?q=Corso+Duca+degli+Abruzzi+24,+Torino" target="_blank" rel="noopener">Indicazioni stradali</a>
-          </li>
-          <li>
-            Politecnico al Valentino, Viale Mattioli 39 — 
-            <a href="https://maps.google.com/?q=Viale+Mattioli+39,+Torino" target="_blank" rel="noopener">Indicazioni stradali</a>
-          </li>
-          <li>
-            Sede di Mirafiori, Corso Luigi Settembrini 178 — 
-            <a href="https://maps.google.com/?q=Corso+Luigi+Settembrini+178,+Torino" target="_blank" rel="noopener">Indicazioni stradali</a>
-          </li>
-        </ul>
+      <div id="contenitore-mappa" class="map-container" hidden>
+        <div id="mappa-sedi" role="region" aria-label="Mappa interattiva delle sedi del festival a Torino"></div>
       </div>
     </section>
 
@@ -113,21 +81,10 @@
     </div>
   </footer>
 
-  <!-- Swiper JS e Inizializzazione -->
   <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
-  <script>
-    const swiper = new Swiper('.swiper', {
-      loop: false,
-      navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev',
-      },
-      a11y: {
-        prevSlideMessage: 'Slide precedente',
-        nextSlideMessage: 'Slide successiva',
-      },
-    });
-  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <script src="luoghi.js"></script>
   <script src="meteo.js"></script>
 </body>
 </html>
